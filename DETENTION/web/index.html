@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DETENTION: NO SCHOOLBACKS ON THE DESK</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="scene" width="1600" height="900"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="scanlines" aria-hidden="true"></div>
+
+<!-- ============================ HUD ============================ -->
+<div id="hud" class="hidden" aria-live="polite">
+  <div class="hud-top">
+    <div class="night-badge">
+      <span class="nb-label">NOITE <b id="hud-night">1</b></span>
+      <span class="nb-title" id="hud-title">PROFESSORA DE INGLÊS</span>
+      <span class="nb-sub" id="hud-sub">MISS HALLOWAY · SALA 6</span>
+    </div>
+    <div class="clock-wrap">
+      <div id="hud-clock">12:00 AM</div>
+      <div class="clock-track"><div id="clock-fill"></div></div>
+    </div>
+    <div class="hud-actions">
+      <button id="btn-fullscreen-hud" class="mini-btn" type="button" title="Ecrã inteiro (F11)">⛶ ECRÃ INTEIRO</button>
+      <button id="btn-menu-hud" class="mini-btn" type="button" title="Voltar ao menu (ESC)">MENU</button>
+    </div>
+  </div>
+
+  <div class="meters">
+    <div class="meter">
+      <div class="meter-label"><span>PERIGO</span><span id="danger-val">0%</span></div>
+      <div class="bar"><div id="danger-fill" class="fill danger"></div></div>
+    </div>
+    <div class="meter" id="focus-meter">
+      <div class="meter-label"><span id="focus-label">CONCENTRAÇÃO</span><span id="focus-val">100%</span></div>
+      <div class="bar"><div id="focus-fill" class="fill focus"></div></div>
+    </div>
+    <div class="meter hidden" id="quiz-meter">
+      <div class="meter-label"><span>RESPOSTAS COPIADAS</span><span id="quiz-val">0%</span></div>
+      <div class="bar"><div id="quiz-fill" class="fill quiz"></div></div>
+    </div>
+  </div>
+
+  <div id="promptline"></div>
+  <div id="toast"></div>
+</div>
+
+<!-- ============================ MENU / GUIA ============================ -->
+<div id="menu">
+  <div class="menu-title">
+    <h1>DETENTION<span>NO SCHOOLBACKS ON THE DESK</span></h1>
+  </div>
+  <nav class="menu-list" aria-label="Menu principal">
+    <button id="btn-new" class="menu-item" type="button">NOVO JOGO</button>
+    <button id="btn-continue" class="menu-item" type="button">CONTINUAR</button>
+    <button id="btn-guide" class="menu-item" type="button">COMO JOGAR</button>
+    <button id="btn-quit" class="menu-item" type="button">SAIR</button>
+  </nav>
+  <div class="menu-foot">
+    <span>v1.0 · Python · HTML5</span>
+    <span id="engine-status">a ligar ao motor Python…</span>
+  </div>
+</div>
+
+<!-- ============================ GUIA ============================ -->
+<div id="guide" class="hidden">
+  <div class="guide-panel">
+    <header class="guide-head">
+      <div>
+        <div class="eyebrow">ESCOLA SECUNDÁRIA · BLOCO C · 12:00 AM</div>
+        <h2>COMO JOGAR</h2>
+        <p class="lede">Sobrevive das <b>12:00 AM</b> às <b>6:00 AM</b>. Três professores, três salas, três regras.
+          O relógio nunca pára. A sala nunca fica calada.</p>
+      </div>
+      <button id="btn-guide-back" class="menu-item small" type="button">VOLTAR</button>
+    </header>
+
+    <section class="guide">
+
+      <div class="guide-grid">
+        <article class="card alive">
+          <h3>Sobrevivência</h3>
+          <ul>
+            <li>Cada noite vai das <b>12:00 AM às 6:00 AM</b>.</li>
+            <li><b>PERIGO</b> a 100% = jumpscare. Não há vidas.</li>
+            <li>Cumpre a regra da noite até o sino tocar.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Controlos</h3>
+          <ul>
+            <li><b>ESPAÇO</b> — esconder a mochila, esconder a IA, copiar.</li>
+            <li><b>SHIFT</b> — estudar (gasta Concentração). <b>A / D</b> ou setas — olhar.</li>
+            <li><b>F11</b> / <b>ALT+ENTER</b> — ecrã inteiro. <b>ENTER</b> — começar. <b>ESC</b> — menu.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>Noites e progressão</h3>
+          <ul>
+            <li>Escolhe uma noite em baixo, ou joga em <b>progressão contínua</b>.</li>
+            <li>Às 6:00 AM a noite seguinte fica aberta.</li>
+            <li>Cada noite tem uma regra nova. Lê o cartão antes de entrar.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="nights" id="night-cards">
+        <article class="night-card" data-night="1">
+          <div class="nc-head"><span class="nc-num">NOITE 1</span><span class="nc-lock" data-lock="1">ABERTA</span></div>
+          <h3>PROFESSORA DE INGLÊS</h3>
+          <h4>A Mochila e o Caderno</h4>
+          <p class="nc-room">SALA 6 · MISS HALLOWAY</p>
+          <p>A mochila sobe sozinha para a mesa. Mantém <b>ESPAÇO</b> para a esconder e
+            <b>SHIFT</b> para estudar quando ela chega à tua mesa.</p>
+          <p class="quote">“NO SCHOOLBACKS ON THE DESK!”</p>
+        </article>
+
+        <article class="night-card" data-night="2">
+          <div class="nc-head"><span class="nc-num">NOITE 2</span><span class="nc-lock" data-lock="2">ABERTA</span></div>
+          <h3>PROFESSOR DE PROGRAMAÇÃO</h3>
+          <h4>O Ecrã e a Janela da IA</h4>
+          <p class="nc-room">LAB 2 · MR. VASQUES</p>
+          <p>Tens a janela da IA aberta no PC. Carrega em <b>ESPAÇO</b> para esconder a IA
+            e mostrar código normal antes que ele veja o teu ecrã.</p>
+          <p class="quote">Nunca uses IA no trabalho dele.</p>
+        </article>
+
+        <article class="night-card" data-night="3">
+          <div class="nc-head"><span class="nc-num">NOITE 3</span><span class="nc-lock" data-lock="3">ABERTA</span></div>
+          <h3>PROFESSOR DE REDES</h3>
+          <h4>O Questionário e Copiar do Colega</h4>
+          <p class="nc-room">SALA 12 · MR. FERREIRA</p>
+          <p>Copia do colega ao lado com <b>ESPAÇO</b>, mas só quando ele está de costas.
+            Apanhado a copiar, vais pela janela.</p>
+          <p class="quote">Vento na janela. Cadeiras a ranger.</p>
+        </article>
+      </div>
+
+      <div class="guide-row">
+        <div class="hint-block">
+          <h3>Antes de entrar</h3>
+          <p><b>F11</b> ou <b>ALT+ENTER</b> alterna o ecrã inteiro. <b>ENTER</b> inicia a aula.
+            O som é sintetizado em Python (numpy + pygame), sem ficheiros externos.</p>
+        </div>
+        <div class="hint-block">
+          <h3>Como ganhar</h3>
+          <p>Cumpre a regra da noite e chega às <b>6:00 AM</b>. As 3 noites seguidas dão o final completo.
+            Se o medidor de <b>PERIGO</b> encher, o professor apanha-te.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="guide-start">
+      <div class="night-picker">
+        <button class="night-pick" data-night="1" type="button">NOITE 1</button>
+        <button class="night-pick" data-night="2" type="button">NOITE 2</button>
+        <button class="night-pick" data-night="3" type="button">NOITE 3</button>
+      </div>
+      <button id="btn-start" class="start-btn" type="button">COMEÇAR AULA</button>
+      <div class="menu-status" id="menu-status">ENTER para começar</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ JUMPSCARE ============================ -->
+<div id="jumpscare" class="hidden">
+  <div id="jumpscare-face"></div>
+  <div id="jumpscare-text">NO SCHOOLBACKS ON THE DESK!</div>
+  <div id="jumpscare-sub">NOITE 1 · 03:41 AM</div>
+</div>
+
+<!-- ============================ END SCREEN ============================ -->
+<div id="endscreen" class="hidden">
+  <div class="end-panel">
+    <div class="end-eyebrow" id="end-eyebrow">03:41 AM</div>
+    <h2 id="end-title">DETENÇÃO</h2>
+    <p id="end-sub">Falhaste a Noite 1.</p>
+    <div class="end-actions">
+      <button id="btn-retry" class="start-btn" type="button">TENTAR OUTRA VEZ</button>
+      <button id="btn-next" class="start-btn ghost" type="button">PRÓXIMA NOITE</button>
+      <button id="btn-menu" class="start-btn ghost" type="button">MENU</button>
+    </div>
+    <div class="end-hint">ENTER — continuar · ESC — menu · F11 — ecrã inteiro</div>
+  </div>
+</div>
+
+<div id="boot" class="hidden">
+  <p>A ligar o motor do jogo…</p>
+  <p class="boot-hint">Se nada acontecer, abre <code>start.bat</code> (janela com som) ou usa este ficheiro como está.</p>
+</div>
+
+<script src="engine.js"></script>
+<script src="audio_js.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
